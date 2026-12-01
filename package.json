@@ -19,6 +19,7 @@
   },
   "homepage": "https://github.com/YekaterinaKalyaginaa/DevOps#readme",
   "dependencies": {
+    "ioredis": "^6.1.0",
     "playwright": "^1.63.0"
   }
 }

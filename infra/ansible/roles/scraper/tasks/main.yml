@@ -1,0 +1,47 @@
+---
+- name: Create application directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  loop:
+    - /srv/quotes-scraper
+    - /srv/quotes-scraper/results
+    - /srv/quotes-scraper/app
+
+- name: Copy Dockerfile
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../../../Dockerfile"
+    dest: /srv/quotes-scraper/app/Dockerfile
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Copy package files
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../../../{{ item }}"
+    dest: /srv/quotes-scraper/app/
+    owner: root
+    group: root
+    mode: "0644"
+  loop:
+    - package.json
+    - package-lock.json
+
+- name: Copy application source
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../../../src"
+    dest: /srv/quotes-scraper/app/
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Copy deployment configuration
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../../../deploy"
+    dest: /srv/quotes-scraper/app/
+    owner: root
+    group: root
+    mode: "0644"

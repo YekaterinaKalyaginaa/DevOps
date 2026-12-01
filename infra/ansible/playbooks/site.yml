@@ -1,0 +1,9 @@
+---
+- name: Configure scraper server
+  hosts: all
+  become: true
+
+  roles:
+    - bootstrap
+    - docker_engine
+    - scraper

@@ -1,0 +1,49 @@
+services:
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    networks:
+      - scraper_net
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  scraper:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    environment:
+      REDIS_URL: redis://redis:6379
+      RESULTS_DIR: /app/results
+    volumes:
+      - /srv/quotes-scraper/results:/app/results
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks:
+      - scraper_net
+    restart: unless-stopped
+
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "8080:80"
+    volumes:
+      - /srv/quotes-scraper/results:/usr/share/nginx/html/results:ro
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - scraper
+    networks:
+      - scraper_net
+    restart: unless-stopped
+
+networks:
+  scraper_net:
+
+volumes:
+  redis_data:

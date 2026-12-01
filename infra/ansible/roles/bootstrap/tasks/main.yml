@@ -1,0 +1,23 @@
+---
+- name: Create permanent admin user
+  ansible.builtin.user:
+    name: admin
+    groups: sudo
+    append: true
+    shell: /bin/bash
+    create_home: true
+    state: present
+
+- name: Configure SSH directory for admin
+  ansible.builtin.file:
+    path: /home/admin/.ssh
+    state: directory
+    owner: admin
+    group: admin
+    mode: "0700"
+
+- name: Install admin SSH public key
+  ansible.builtin.authorized_key:
+    user: admin
+    key: "{{ lookup('file', playbook_dir ~ '/../../../.lab/id_ed25519.pub') }}"
+    state: present

@@ -1,2 +1,6 @@
 node_modules/
 out/
+
+# Локальные секреты и файлы виртуальной машины
+.lab/
+infra/ansible/inventories/lab/

@@ -1,0 +1,8 @@
+---
+- name: Verify admin SSH access
+  hosts: all
+  gather_facts: false
+
+  tasks:
+    - name: Check connection as admin
+      ansible.builtin.ping:

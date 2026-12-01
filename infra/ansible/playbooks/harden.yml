@@ -1,0 +1,7 @@
+---
+- name: Harden SSH after admin access verification
+  hosts: all
+  become: true
+
+  roles:
+    - ssh_hardening

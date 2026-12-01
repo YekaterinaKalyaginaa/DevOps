@@ -1,0 +1,7 @@
+---
+- name: Create permanent admin user
+  hosts: all
+  become: true
+
+  roles:
+    - bootstrap
