@@ -4,3 +4,8 @@ out/
 # Локальные секреты и файлы виртуальной машины
 .lab/
 infra/ansible/inventories/lab/
+
+.wrangler/
+.dev.vars*
+.env
+.env.*

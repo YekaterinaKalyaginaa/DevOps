@@ -1,14 +1,17 @@
-async function collectQuotes(url, launchBrowser) {
+async function collectQuotes(url, launchBrowser, trace = () => {}) {
     const browser = await launchBrowser();
 
     try {
+        trace('newPage');
         const page = await browser.newPage();
 
+        trace('navigation');
         await page.goto(url, {
             waitUntil: 'domcontentloaded',
             timeout: 60000
         });
 
+        trace('collect');
         const allQuotes = new Map();
         let previousCount = 0;
         let stableRounds = 0;
@@ -50,6 +53,7 @@ async function collectQuotes(url, launchBrowser) {
             throw new Error('No quotes collected');
         }
 
+        trace('close');
         return quotes;
     } finally {
         await browser.close();

@@ -116,3 +116,17 @@ ci:
 	ansible-galaxy collection install -r $(ANSIBLE_DIR)/requirements.yml
 	ansible-playbook -i $(ANSIBLE_DIR)/inventories/hosts.example.yml $(ANSIBLE_DIR)/playbooks/site.yml --syntax-check
 	multipass.exe exec $(VM_NAME) -- bash -c 'cd /srv/quotes-scraper/app && docker compose -f deploy/compose.yaml config'
+
+.PHONY: probe-build probe-dev probe-test
+probe-build:
+	npx --no-install wrangler deploy --dry-run --config wrangler.probe.jsonc
+
+probe-dev:
+	npx --no-install wrangler dev --config wrangler.probe.jsonc --ip 127.0.0.1 --port 8787
+
+probe-test:
+	curl --fail-with-body -sS --noproxy 127.0.0.1 --max-time 90 -X POST http://127.0.0.1:8787/probe
+
+.PHONY: probe-limits
+probe-limits:
+	curl -sS --noproxy 127.0.0.1 --max-time 12 http://127.0.0.1:8787/limits
