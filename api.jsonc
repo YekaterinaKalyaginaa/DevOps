@@ -1,0 +1,35 @@
+{
+  "compatibility_date": "2026-01-01",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "lab-cloud-quotes",
+      "database_id": "0309fd5d-ddd5-4f1f-9746-67a8a79e9f27"
+    }
+  ],
+  "preview_urls": false,
+  "observability": {
+    "enabled": true
+  },
+  "name": "lab-quotes-api",
+  "main": "src/api.mjs",
+  "workers_dev": true,
+  "assets": {
+    "directory": "./public",
+    "run_worker_first": [
+      "/jobs",
+      "/jobs/*"
+    ]
+  },
+  "queues": {
+    "producers": [
+      {
+        "queue": "lab-quotes-jobs",
+        "binding": "JOBS"
+      }
+    ]
+  }
+}

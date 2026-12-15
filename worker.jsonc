@@ -1,0 +1,45 @@
+{
+  "compatibility_date": "2026-01-01",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "lab-cloud-quotes",
+      "database_id": "0309fd5d-ddd5-4f1f-9746-67a8a79e9f27"
+    }
+  ],
+  "preview_urls": false,
+  "observability": {
+    "enabled": true
+  },
+  "name": "lab-quotes-consumer",
+  "main": "src/consumer.mjs",
+  "workers_dev": false,
+  "browser": {
+    "binding": "BROWSER",
+    "remote": true
+  },
+  "triggers": {
+    "crons": [
+      "*/1 * * * *"
+    ]
+  },
+  "queues": {
+    "consumers": [
+      {
+        "queue": "lab-quotes-jobs",
+        "max_batch_size": 1,
+        "max_batch_timeout": 1,
+        "max_retries": 2,
+        "dead_letter_queue": "lab-quotes-dlq",
+        "max_concurrency": 1
+      },
+      {
+        "queue": "lab-quotes-dlq",
+        "max_batch_size": 1
+      }
+    ]
+  }
+}

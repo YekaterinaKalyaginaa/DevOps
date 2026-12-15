@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Цитатник · Сбор цитат</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f5ed;color:#173c35;font:16px/1.55 system-ui}main{max-width:920px;margin:auto;padding:30px 5vw}header{display:flex;justify-content:space-between;border-bottom:1px solid #b1bdb4;padding-bottom:18px}small,header{font:600 12px monospace;letter-spacing:1px}h1{font:normal clamp(40px,7vw,72px)/1.08 Georgia;margin:60px 0 18px}section{background:white;border:1px solid #d5dcd3;border-radius:20px;padding:24px;margin:26px 0}form{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}input,button{padding:15px;border-radius:10px;font:inherit}input{flex:1;min-width:0;border:1px solid #94aba0}button{background:#145747;color:white;border:0;cursor:pointer}button:disabled{opacity:.6}code{overflow-wrap:anywhere}article{padding:24px 0;border-top:1px solid #b1bdb4}blockquote{font:24px/1.4 Georgia;margin:0 0 14px}#state{color:#93431b}@media(max-width:600px){button,input{width:100%;flex:auto}}
+</style>
+<main><header><span>❝ ЦИТАТНИК</span><span>DEVOPS / LAB 04</span></header>
+<h1>Соберите цитаты<br>со страницы</h1>
+<p>Укажите страницу quotes.toscrape.com. Пока браузер собирает цитаты, здесь будет виден ход задания.</p>
+<section><label for="url">Адрес страницы</label><form><input id="url" required type="url" value="https://quotes.toscrape.com/scroll"><button>Собрать цитаты</button></form>
+<small>Поддерживаются /scroll, /js и /page/1/ … /page/10/</small>
+<div aria-live="polite"><p id="state"></p><code id="job"></code></div></section>
+<div id="results"></div></main><script src="/app.js"></script></html>

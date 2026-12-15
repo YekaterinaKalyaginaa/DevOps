@@ -9,3 +9,5 @@ infra/ansible/inventories/lab/
 .dev.vars*
 .env
 .env.*
+
+.lab-db-id

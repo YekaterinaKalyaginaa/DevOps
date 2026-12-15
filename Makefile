@@ -25,7 +25,7 @@ JOB_ID ?= lab-verify-001
 JOB_URL ?= https://quotes.toscrape.com/
 FAULT_JOB_ID ?= fault-$(shell date +%s)
 
-.PHONY: setup provision deploy run verify fault-test destroy ci
+.PHONY: setup provision vm-deploy run verify fault-test destroy ci
 
 setup:
 	sudo apt update
@@ -46,7 +46,7 @@ provision:
 	@sed -i 's/ansible_user: bootstrap/ansible_user: admin/' $(INVENTORY)
 	ansible-playbook -i $(INVENTORY) $(ANSIBLE_DIR)/playbooks/verify.yml
 
-deploy:
+vm-deploy:
 	ansible-galaxy collection install -r $(ANSIBLE_DIR)/requirements.yml
 	ansible-playbook -i $(INVENTORY) $(ANSIBLE_DIR)/playbooks/site.yml -e ansible_host=$(VM_HOST) -e ansible_port=$(VM_PORT) -e ansible_user=$(ANSIBLE_USER)
 	ansible-playbook -i $(INVENTORY) $(ANSIBLE_DIR)/playbooks/harden.yml -e ansible_host=$(VM_HOST) -e ansible_port=$(VM_PORT) -e ansible_user=$(ANSIBLE_USER)
@@ -130,3 +130,32 @@ probe-test:
 .PHONY: probe-limits
 probe-limits:
 	curl -sS --noproxy 127.0.0.1 --max-time 12 http://127.0.0.1:8787/limits
+
+W := node_modules/.bin/wrangler
+.PHONY: install dev lint test deploy smoke logs clean cloud-setup cloud-worker cloud-api
+install:
+	npm ci
+dev:
+	$(W) d1 execute lab-cloud-quotes -c api.jsonc --local --file schema.sql
+	$(W) dev -c api.jsonc -c worker.jsonc
+cloud-setup:
+	bash scripts/setup.sh
+cloud-worker:
+	$(W) d1 execute lab-cloud-quotes -c api.jsonc --remote --file schema.sql --yes
+	$(W) deploy -c worker.jsonc
+cloud-api:
+	$(W) deploy -c api.jsonc
+deploy:
+	$(MAKE) cloud-setup
+	$(MAKE) cloud-worker
+	$(MAKE) cloud-api
+lint:
+	for file in src/*.js src/*.mjs scripts/*.mjs public/*.js; do node --check $$file || exit 1; done
+test:
+	node --experimental-test-module-mocks --test tests/*.mjs
+smoke:
+	node scripts/smoke.mjs
+logs:
+	$(W) tail -c worker.jsonc
+clean:
+	rm -f .lab-db-id
