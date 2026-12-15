@@ -1,5 +1,6 @@
 
 const { chromium } = require('playwright');
+const { collectQuotes } = require('./collect-quotes');
 const Redis = require('ioredis');
 const fs = require('fs');
 const path = require('path');
@@ -12,64 +13,6 @@ const GROUP = 'scrapers';
 const CONSUMER = `${os.hostname()}-${process.pid}`;
 const RESULTS_DIR = process.env.RESULTS_DIR || '/app/results';
 const PENDING_IDLE_MS = Number(process.env.PENDING_IDLE_MS || 5000);
-
-async function collectQuotes(url) {
-    const browser = await chromium.launch({ headless: true });
-
-    try {
-        const page = await browser.newPage();
-
-        await page.goto(url, {
-            waitUntil: 'domcontentloaded',
-            timeout: 60000
-        });
-
-        const allQuotes = new Map();
-        let previousCount = 0;
-        let stableRounds = 0;
-
-        while (stableRounds < 3) {
-            const currentQuotes = await page.locator('.quote').evaluateAll(elements =>
-                elements.map(element => ({
-                    text: element.querySelector('.text')?.innerText.trim() ?? '',
-                    author: element.querySelector('.author')?.innerText.trim() ?? '',
-                    tags: Array.from(element.querySelectorAll('.tags .tag'))
-                        .map(tag => tag.innerText.trim())
-                }))
-            );
-
-            for (const quote of currentQuotes) {
-                if (quote.text) {
-                    allQuotes.set(quote.text, quote);
-                }
-            }
-
-            if (allQuotes.size === previousCount) {
-                stableRounds++;
-            } else {
-                stableRounds = 0;
-            }
-
-            previousCount = allQuotes.size;
-
-            await page.evaluate(() => {
-                window.scrollTo(0, document.body.scrollHeight);
-            });
-
-            await page.waitForTimeout(1200);
-        }
-
-        const quotes = Array.from(allQuotes.values());
-
-        if (quotes.length === 0) {
-            throw new Error('No quotes collected');
-        }
-
-        return quotes;
-    } finally {
-        await browser.close();
-    }
-}
 
 function validateResult(filePath) {
     const content = fs.readFileSync(filePath, 'utf8');
@@ -139,7 +82,7 @@ async function processJob(messageId, fields) {
         validateResult(finalPath);
         console.log(`Using existing valid result for ${jobId}`);
     } else {
-        const quotes = await collectQuotes(url);
+        const quotes = await collectQuotes(url, () => chromium.launch({ headless: true }));
         await saveResult(jobId, quotes);
     }
 
