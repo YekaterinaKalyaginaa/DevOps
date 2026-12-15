@@ -159,3 +159,7 @@ logs:
 	$(W) tail -c worker.jsonc
 clean:
 	rm -f .lab-db-id
+
+.PHONY: smoke-failure
+smoke-failure:
+	node scripts/smoke-failure.mjs

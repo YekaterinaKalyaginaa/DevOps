@@ -6,6 +6,8 @@ import api,{valid} from '../src/api.mjs';
 test('URL allowlist',()=>{
  for(const url of ['http://localhost','https://quotes.toscrape.com.evil.example/','https://quotes.toscrape.com/page/90/'])assert.equal(valid(url),false);
  assert.ok(valid('https://quotes.toscrape.com/scroll'));
+ assert.ok(valid('https://quotes.toscrape.com/page/11/'));
+ assert.equal(valid('https://quotes.toscrape.com/page/12/'),false);
 });
 test('job lifecycle and queue failure',async()=>{
  const db=new DatabaseSync(':memory:');

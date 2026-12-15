@@ -1,6 +1,6 @@
 const json = (body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'no-store'}});
 export function valid(url) {
-    return typeof url === 'string' && /^https:\/\/quotes\.toscrape\.com\/(scroll\/?|js\/?|page\/(?:[1-9]|10)\/?)?$/.test(url);
+    return typeof url === 'string' && /^https:\/\/quotes\.toscrape\.com\/(scroll\/?|js\/?|page\/(?:[1-9]|10|11)\/?)?$/.test(url);
 }
 export default {
  async fetch(req,env) {
